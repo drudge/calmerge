@@ -1495,9 +1495,11 @@ func fetchFeed(cl *http.Client, f Feed, start, end time.Time, loc *time.Location
 	}
 
 	// Microsoft/O365 feeds use Windows zone names (e.g. "Eastern Standard Time")
-	// that gocal can't resolve, so it silently falls back to UTC and the times
-	// come out hours off. Rewrite known Windows TZIDs to IANA names first.
-	ics := transpRE.ReplaceAllString(remapWindowsTZ(splitExdates(string(raw))), transpKey+"$1")
+	// and Outlook's own "Customized Time Zone", neither of which gocal can
+	// resolve, so it silently falls back to UTC and the times come out hours
+	// off. Rewrite known Windows TZIDs to IANA names, then resolve the rest.
+	ics := resolveFeedTZ(remapWindowsTZ(splitExdates(string(raw))), loc, now)
+	ics = transpRE.ReplaceAllString(ics, transpKey+"$1")
 	p := gocal.NewParser(strings.NewReader(ics))
 	p.Start, p.End = &start, &end
 	if err := p.Parse(); err != nil {
