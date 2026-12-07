@@ -15,7 +15,11 @@ feeds into a single list with a per-calendar tag.**
   to your local timezone via [gocal](https://github.com/apognu/gocal). Microsoft
   Windows zone names (e.g. "Eastern Standard Time") that Outlook/O365 feeds emit
   are remapped to IANA names first, otherwise the parser falls back to UTC and
-  times come out hours off.
+  times come out hours off. Any TZID that still isn't a real zone (Outlook's
+  "Customized Time Zone", which most published Exchange events use) is matched
+  to the IANA zone with the same offsets as the feed's own VTIMEZONE block, or
+  read in your configured zone when the feed doesn't define it; each one is
+  logged once.
 - Floating all-day events (`VALUE=DATE`) are pinned to local midnight so they
   land on the right day instead of shifting to the night before.
 - Groups events by day with `Today` / `Tomorrow` / weekday labels.

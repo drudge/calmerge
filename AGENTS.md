@@ -26,6 +26,7 @@ briefing can map meetings to a work plan.
 | `ui/templates/*.html` | Go templates (`layout.html` shell/status/toast/login, `views.html` everything that swaps). |
 | `ui/tailwind.css` → `ui/static/app.css` | Tailwind v4 source and its committed build; also all keyframes and view-transition CSS. |
 | `ui/static/` | Vendored htmx 4.0.0 + hx-live (checksum-verified), `app.js` (tiny helpers), favicon, `fonts.css` + `fonts/` (IBM Plex woff2 from Fontsource, OFL). |
+| `tzresolve.go` | `resolveFeedTZ`: turns TZIDs gocal can't load (Outlook's "Customized Time Zone", unlisted Windows names, quoted values) into IANA zones via the feed's VTIMEZONE offsets, else the configured zone. |
 | `devseed.go` | `-seed file.json`: serve a saved `/events` payload instead of fetching feeds (UI work). |
 | `calmerge.example.toml` | Template config with every key and a sample entity list. Keep it in sync with `fileConfig`. |
 
@@ -63,6 +64,11 @@ and `go run .`.
 
 - **Outlook published feeds strip a lot.** No `ATTENDEE`, no `ORGANIZER`, no
   `CATEGORIES`, and Windows time zone names (remapped in `remapWindowsTZ`).
+  Most events in a published Exchange feed actually use
+  `TZID=Customized Time Zone`, defined only by the feed's VTIMEZONE block;
+  `resolveFeedTZ` handles that and anything else gocal can't load. gocal reads
+  an unknown TZID as UTC without an error, so a miss here shows up as every
+  meeting shifted by the UTC offset, not as a failure.
   Attendees mostly come from Google "Guests" rosters in `DESCRIPTION`. Don't
   build features that assume structured attendees or categories exist.
 - **Microsoft Graph is out of scope.** calmerge works from published ICS
